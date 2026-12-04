@@ -63,7 +63,7 @@ The Moon (`orbits: "earth"`) circles Earth in Explore on a small orbit just outs
 - In Fly, the rocket arrives instantly (the engine sound still plays for about 1.2s).
 
 ## Sound
-- **Read-aloud:** `speechSynthesis` with rate 0.85 and pitch 1.1, in the current language (`en-US` or `es-MX`; the browser picks a voice for it). 🔊 buttons on fact cards and quiz questions; quiz cheers and the end-of-quiz result are spoken automatically. Hidden if the browser lacks support. Emoji and symbols are stripped before speaking (accented letters and ¡¿ are kept).
+- **Read-aloud:** `speechSynthesis` with rate 0.85 and pitch 1.1, in the current language (`en-US` or `es-MX`). `pickVoice()` in `app.js` chooses the friendliest installed voice: the right accent first (`es-MX` before other Spanish), then natural/enhanced/premium voices, then voices that work offline (online-only voices are skipped while offline); Apple's novelty and robotic voices (Albert, Zarvox, Grandpa…) are never used. If nothing fits, the browser picks. The voice list is re-read on `voiceschanged`, since Chrome loads it after the page. 🔊 buttons on fact cards and quiz questions; quiz cheers and the end-of-quiz result are spoken automatically. Hidden if the browser lacks support. Emoji and symbols are stripped before speaking (accented letters and ¡¿ are kept).
 - **Rocket sound (Fly):** brown noise through a low-pass filter, made with the Web Audio API. It roars up at blast-off (filter opens 300 → 1400 Hz in 0.4s, volume fades in over 0.25s), holds for 75% of the flight, and fades out by landing. The audio context is created on the first tap so browsers allow it to play. There is no mute button; the device volume or silent mode controls it.
 
 ## Install and offline
@@ -101,12 +101,12 @@ Use a browser at desktop (1024px) and phone (390px) widths, with and without red
 - Quiz: play full rounds; check stars, best score and quiz stickers.
 - Stickers: check stickers unlock, pop-ups appear, and progress survives a reload.
 - Install/offline (served over http, e.g. `python3 -m http.server` from the parent folder, at `/planets/`): Chrome reports no installability or manifest errors; all files are cached; after going offline and reloading, every tab works; after changing a file, the second reload shows the change.
-- Languages: switch to Español and back on every tab, including with a fact card open (switch then reopen), after landing a trip, mid-question after a wrong answer, and on the quiz end screen; check the words change and nothing resets. Check Spanish sentences for the Sun, Moon and Earth ("al Sol", "a la Luna", "la Tierra"), large distances ("mil millones"), and read-aloud using a Spanish voice. The choice survives a reload; with no saved choice, a Spanish browser starts in Spanish. On phones the Spanish tab labels fit in one row.
+- Languages: switch to Español and back on every tab, including with a fact card open (switch then reopen), after landing a trip, mid-question after a wrong answer, and on the quiz end screen; check the words change and nothing resets. Check Spanish sentences for the Sun, Moon and Earth ("al Sol", "a la Luna", "la Tierra"), large distances ("mil millones"), and read-aloud using a Spanish voice (a Mexican one when installed, never a novelty voice like Albert or Zarvox). The choice survives a reload; with no saved choice, a Spanish browser starts in Spanish. On phones the Spanish tab labels fit in one row.
 - Opening `index.html` as a file still works.
 - No console errors.
 
 ## Backlog
-Planned features are tracked as GitHub issues: https://github.com/mariotristan/planets/issues. Done so far: #2 (Make planets feel alive), #4 (Fly with Bruno), #9 (Install on a tablet like an app), #12 (Add a favicon), and English/Spanish switching.
+Planned features are tracked as GitHub issues: https://github.com/mariotristan/planets/issues. Done so far: #2 (Make planets feel alive), #4 (Fly with Bruno), #9 (Install on a tablet like an app), #12 (Add a favicon), #10 (Choose a friendlier read-aloud voice), and English/Spanish switching.
 
 ## License
 MIT (`LICENSE`).

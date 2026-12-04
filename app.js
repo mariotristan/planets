@@ -27,12 +27,45 @@ function drawPlanet(body, size, spin) {
 
 // Read-aloud using the browser's built-in voice, in the current language.
 const canSpeak = "speechSynthesis" in window;
+
+// The friendliest installed voice for a language like "en-US", or null to let the browser pick.
+// The right accent comes first, then natural/enhanced voices, then voices that work offline.
+// Apple's novelty and robotic voices (Albert, Zarvox, Grandpa...) are never picked.
+const GOOD_VOICE = /natural|neural|enhanced|premium|siri/i;
+const SILLY_VOICE = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+let voices = [];
+if (canSpeak) {
+  // Some browsers (Chrome) load the voice list a moment after the page.
+  voices = speechSynthesis.getVoices();
+  speechSynthesis.addEventListener?.("voiceschanged", () => (voices = speechSynthesis.getVoices()));
+}
+function pickVoice(want) {
+  if (!voices.length) voices = speechSynthesis.getVoices();
+  want = want.toLowerCase();
+  let best = null;
+  let bestScore = -1;
+  for (const v of voices) {
+    const vLang = v.lang.replace("_", "-").toLowerCase(); // Android says "en_US"
+    if (vLang.slice(0, 2) !== want.slice(0, 2) || SILLY_VOICE.test(v.name)) continue;
+    if (!v.localService && !navigator.onLine) continue; // online voices go silent offline
+    const score = (vLang === want ? 10 : 0) + (GOOD_VOICE.test(v.name) ? 4 : 0) +
+      (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+    if (score > bestScore) {
+      best = v;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
 function speak(text) {
   if (!canSpeak) return;
   speechSynthesis.cancel();
   // Emoji and symbols are dropped so they aren't read out; accented letters and ¡¿ stay.
   const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s!?¡¿,.']/gu, ""));
   u.lang = lang === "es" ? "es-MX" : "en-US";
+  const voice = pickVoice(u.lang);
+  if (voice) u.voice = voice;
   u.rate = 0.85;
   u.pitch = 1.1;
   speechSynthesis.speak(u);
